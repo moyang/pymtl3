@@ -22,7 +22,18 @@ from pymtl3.extra.pypy import custom_exec
   # def __new__( cls, value = 0 ):
     # return Bits( {nbits}, value )
 
-if os.getenv("PYMTL_BITS") == "1":
+if os.getenv("PYMTL_CPP_BITS") == "1":
+  from ._cpp_ext import load_cpp_ext as _load_cpp_ext
+  Bits = _load_cpp_ext().Bits
+
+  bits_template = """
+class Bits{0}(Bits):
+  nbits = {0}
+  def __new__( cls, v=0, *, trunc_int=False ):
+    return Bits.__new__( cls, {0}, v, trunc_int )
+_bits_types[{0}] = b{0} = Bits{0}
+"""
+elif os.getenv("PYMTL_BITS") == "1":
   from .PythonBits import Bits
 
   # print("[env: PYMTL_BITS=1] Use Python Bits")
